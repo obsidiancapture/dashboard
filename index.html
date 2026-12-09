@@ -416,7 +416,7 @@ body.privacy .kval,body.privacy .pam,body.privacy .fv,body.privacy .mkv,body.pri
 .lp-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:end;height:170px;}
 .lp-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
 .lp-bar{width:100%;max-width:38px;flex:0 0 auto;border-radius:8px 8px 3px 3px;background:linear-gradient(to top,#e6b800,#ffe14d);transition:height .4s;}
-.lp-bar.empty{background:rgba(12,95,116,.10);}
+.lp-bar.lp-vide{background:rgba(12,95,116,.10);}
 .lp-bv{font-size:10px;font-weight:700;color:var(--tx2);white-space:nowrap;}
 .lp-bm{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;}
 .lp-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr 1fr 36px;gap:12px;padding:14px 18px;border-radius:14px;align-items:center;cursor:pointer;font-size:14px;color:var(--tx);}
@@ -434,7 +434,7 @@ body.privacy .lp-n,body.privacy .lp-bv{filter:blur(8px);}
 [data-theme="dark"] .lp-yr button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);}
 [data-theme="dark"] .lp-yr button.on{background:#14708a;}
 [data-theme="dark"] .lp-row:hover{background:rgba(255,255,255,.06);}
-[data-theme="dark"] .lp-bar.empty{background:rgba(255,255,255,.08);}
+[data-theme="dark"] .lp-bar.lp-vide{background:rgba(255,255,255,.08);}
 </style>
 </head>
 <body>
@@ -1121,7 +1121,7 @@ function lpRender(){
   var byM={};rows.forEach(function(r){byM[r.mois.slice(5,7)]=r;});
   var max=Math.max.apply(null,rows.map(function(r){return r.net_verse||0;}).concat([1]));
   g('lp-bars').innerHTML=LP_MOIS.map(function(m,i){var k=('0'+(i+1)).slice(-2),r=byM[k],v=r?(r.net_verse||0):0;
-    return'<div class="lp-col"><span class="lp-bv">'+(r?lpEur0(v):'')+'</span><div class="lp-bar'+(r?'':' empty')+'" style="height:'+(r?Math.max(4,Math.round(v/max*120)):4)+'px"></div><span class="lp-bm">'+LP_CT[i]+'</span></div>';}).join('');
+    return'<div class="lp-col"><span class="lp-bv">'+(r?lpEur0(v):'')+'</span><div class="lp-bar'+(r?'':' lp-vide')+'" style="height:'+(r?Math.max(4,Math.round(v/max*120)):4)+'px"></div><span class="lp-bm">'+LP_CT[i]+'</span></div>';}).join('');
   if(!rows.length){g('lp-list').innerHTML='<div class="lp-empty">Aucun salaire saisi pour '+LP_YEAR+'. Clique sur « + Salaire ».</div>';return;}
   g('lp-list').innerHTML=rows.slice().reverse().map(function(r){
     return'<div class="lp-row" onclick="lpOpen(\''+r.id+'\')"><div><div class="lp-m">'+lpMoisLbl(r.mois)+'</div><div class="lp-d">'+(r.date_versement?'versé le '+fmt(r.date_versement):'')+(r.notes?' · '+esc(r.notes):'')+'</div></div>'+
@@ -1147,7 +1147,7 @@ function lpSave(){
   if(!d.mois||d.net_verse==null){toast('Mois et net versé obligatoires');return;}
   if(!LP_EDIT&&LP.some(function(r){return r.mois===d.mois;})&&!confirm(lpMoisLbl(d.mois)+' existe déjà. Ajouter quand même (ex : prime séparée) ?'))return;
   var p=LP_EDIT?sbPatch('salaires_lp',LP_EDIT,d):sbPost('salaires_lp',d);
-  p.then(function(){LP_YEAR=d.mois.slice(0,4);lpClose();toast('Salaire enregistré ✓');renderLp();}).catch(function(){toast('Erreur Supabase');});
+  p.then(function(res){var bad=res&&(res.code||res.ok===false);if(bad){console.error('salaires_lp',res);toast('❌ Non enregistré : Supabase refuse (droits de la table)');return;}LP_YEAR=d.mois.slice(0,4);lpClose();toast('Salaire enregistré ✓');renderLp();}).catch(function(){toast('❌ Erreur Supabase');});
 }
 function lpDel(id){var r=LP.filter(function(x){return String(x.id)===String(id);})[0];if(!r||!confirm('Supprimer le salaire de '+lpMoisLbl(r.mois)+' ?'))return;sbDel('salaires_lp',id).then(function(){toast('Supprimé ✓');renderLp();});}
 function lpExport(){
