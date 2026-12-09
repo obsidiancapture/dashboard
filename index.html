@@ -407,6 +407,34 @@ body.privacy .kval,body.privacy .pam,body.privacy .fv,body.privacy .mkv,body.pri
 [data-theme="dark"] [style*="background:rgba(10,10,10"]{background:rgba(255,255,255,.1) !important;}
 [data-theme="dark"] [style*="border:1px solid rgba(10,10,10"]{border-color:rgba(255,255,255,.15) !important;}
 [data-theme="dark"] [style*="background:rgba(255,255,255,.4)"],[data-theme="dark"] [style*="background:rgba(255,255,255,.5)"]{background:rgba(255,255,255,.08) !important;}
+
+/* ===== Lemon Planet — salaires ===== */
+.lp-yr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.lp-yr button{padding:8px 16px;border-radius:999px;border:1px solid rgba(12,95,116,.18);background:rgba(255,255,255,.4);color:var(--tx);font-family:var(--sf);font-size:13px;font-weight:700;cursor:pointer;}
+.lp-yr button.on{background:rgba(12,75,95,.90);color:#fff;border-color:rgba(12,75,95,.5);}
+.lp-chart{border-radius:var(--rxl);padding:22px 22px 14px;margin-bottom:20px;}
+.lp-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;align-items:end;height:170px;}
+.lp-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.lp-bar{width:100%;max-width:38px;flex:0 0 auto;border-radius:8px 8px 3px 3px;background:linear-gradient(to top,#e6b800,#ffe14d);transition:height .4s;}
+.lp-bar.empty{background:rgba(12,95,116,.10);}
+.lp-bv{font-size:10px;font-weight:700;color:var(--tx2);white-space:nowrap;}
+.lp-bm{font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;}
+.lp-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr 1fr 1fr 36px;gap:12px;padding:14px 18px;border-radius:14px;align-items:center;cursor:pointer;font-size:14px;color:var(--tx);}
+.lp-row:hover{background:rgba(255,255,255,.35);}
+.lp-row .lp-n{text-align:right;font-variant-numeric:tabular-nums;}
+.lp-row .lp-m{font-weight:700;}
+.lp-row .lp-d{font-size:12px;color:var(--tx3);}
+.lp-del{border:none;background:none;color:var(--tx3);cursor:pointer;font-size:14px;}
+.lp-tot{font-weight:800;border-top:1px solid rgba(12,95,116,.15);border-radius:0;cursor:default;}
+.lp-tot:hover{background:none;}
+.lp-tip{font-size:12px;color:var(--tx3);margin:-8px 0 20px;}
+.lp-empty{padding:28px;text-align:center;color:var(--tx3);font-size:14px;}
+@media(max-width:700px){.lp-row{grid-template-columns:1.2fr 1fr 1fr 28px;}.lp-hm{display:none;}.lp-bv{display:none;}.lp-bars{gap:4px;height:130px;}}
+body.privacy .lp-n,body.privacy .lp-bv{filter:blur(8px);}
+[data-theme="dark"] .lp-yr button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);}
+[data-theme="dark"] .lp-yr button.on{background:#14708a;}
+[data-theme="dark"] .lp-row:hover{background:rgba(255,255,255,.06);}
+[data-theme="dark"] .lp-bar.empty{background:rgba(255,255,255,.08);}
 </style>
 </head>
 <body>
@@ -532,12 +560,36 @@ body.privacy .kval,body.privacy .pam,body.privacy .fv,body.privacy .mkv,body.pri
   </div>
 </div>
 
+<div class="page" id="page-lp">
+  <div class="app-head">
+    <div class="app-head-left">
+      <span class="kicker">Salarié · Coach</span>
+      <h1 class="page-title">Lemon<br><em>Planet</em> 🍋</h1>
+      <p class="page-sub">Mes salaires mois par mois. Le cumul « net imposable » = le montant à déclarer aux impôts.</p>
+    </div>
+    <div class="app-head-right">
+      <button class="g-btn" onclick="lpExport()">↓ CSV</button>
+      <button class="g-btn dark" onclick="lpOpen()">+ Salaire</button>
+    </div>
+  </div>
+  <div class="lp-yr" id="lp-yr"></div>
+  <div class="bento" id="lp-kpis"></div>
+  <p class="lp-tip" id="lp-tip"></p>
+  <div class="lp-chart glass"><div class="klbl" style="margin-bottom:14px">Net versé par mois</div><div class="lp-bars" id="lp-bars"></div></div>
+  <div class="list-wrap glass">
+    <div class="lhead lp-row" style="cursor:default"><div>Mois</div><div class="lp-n lp-hm">Brut</div><div class="lp-n">Net imposable</div><div class="lp-n">Net versé</div><div class="lp-n lp-hm">Impôt prélevé</div><div class="lp-n lp-hm">Heures</div><div></div></div>
+    <div id="lp-list"></div>
+  </div>
+</div>
+
 </div>
 
 <div class="dock-wrap">
   <button class="dock-btn" id="nb-prosp" onclick="showPage('prosp')">◎<span class="dock-tt">Prospection</span></button>
   <div class="dock-sep"></div>
   <button class="dock-btn on" id="nb-clients" onclick="showPage('clients')">◈<span class="dock-tt">Clients</span></button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" id="nb-lp" onclick="showPage('lp')">🍋<span class="dock-tt">Lemon Planet</span></button>
 </div>
 
 <div class="ovl" id="covl" onclick="closeChart()"></div>
@@ -824,6 +876,25 @@ body.privacy .kval,body.privacy .pam,body.privacy .fv,body.privacy .mkv,body.pri
   </div>
 </div>
 
+
+<div class="mbg" id="lp-modal" onclick="lpClose()">
+  <div class="msh" onclick="event.stopPropagation()">
+    <div class="mhd"></div>
+    <div class="mtl" id="lp-mtl">Nouveau <em>salaire</em></div>
+    <div class="qg">
+      <div class="qf"><label>Mois du salaire *</label><input type="month" id="lp-mois"></div>
+      <div class="qf"><label>Date de versement</label><input type="date" id="lp-date"></div>
+      <div class="qf"><label>Net versé (€) *</label><input type="number" step="0.01" id="lp-net" placeholder="Montant reçu sur le compte"></div>
+      <div class="qf"><label>Net imposable (€)</label><input type="number" step="0.01" id="lp-imp" placeholder="Ligne « net imposable » fiche de paie"></div>
+      <div class="qf"><label>Brut (€)</label><input type="number" step="0.01" id="lp-brut" placeholder="0"></div>
+      <div class="qf"><label>Impôt prélevé à la source (€)</label><input type="number" step="0.01" id="lp-pas" placeholder="0"></div>
+      <div class="qf"><label>Heures travaillées</label><input type="number" step="0.25" id="lp-h" placeholder="0"></div>
+      <div class="qf"><label>Note</label><input type="text" id="lp-note" placeholder="Prime, heures sup…"></div>
+    </div>
+    <div class="mac"><button class="btn bsec" onclick="lpClose()">Annuler</button><button class="btn bprim" onclick="lpSave()">Enregistrer →</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 var SB_URL='https://fytcyqvvmxbnvingvaen.supabase.co';
@@ -856,7 +927,7 @@ function clearSel(type){if(type==='prosp')SEL_PROSP=[];else SEL_CONTENU=[];docum
 function bulkChangeStatus(type,status){Promise.all(SEL_PROSP.map(function(id){return sbPatch('prospects',id,{statut:status});})).then(function(){clearSel('prosp');renderKPIs();renderList();toast('Statut mis à jour ✓');});}
 function bulkDelete(type){var arr=SEL_PROSP;if(!arr.length)return;if(!confirm('Supprimer '+arr.length+' élément'+(arr.length>1?'s':'')+' ?'))return;Promise.all(SEL_PROSP.map(function(id){return sbDel('prospects',id);})).then(function(){clearSel('prosp');renderKPIs();renderList();toast('Supprimé ✓');});}
 function bulkExport(type){var arr=type==='prosp'?SEL_PROSP:SEL_CONTENU;var data=type==='prosp'?PROS.filter(function(p){return arr.indexOf(p.id)>=0;}):POSTS.filter(function(p){return arr.indexOf(p.id)>=0;});if(!data.length){toast('Rien à exporter');return;}var keys=Object.keys(data[0]);var csv=keys.join(',')+'\n'+data.map(function(r){return keys.map(function(k){var v=r[k]||'';return'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='export_obsidian.csv';a.click();toast('Export CSV ✓');}
-function showPage(p){document.querySelectorAll('.page').forEach(function(x){x.classList.remove('on');});g('page-'+p).classList.add('on');document.querySelectorAll('.dock-btn').forEach(function(b){b.classList.remove('on');});var nb=g('nb-'+p);if(nb)nb.classList.add('on');SEL_PROSP=[];SEL_CONTENU=[];if(p==='prosp'){renderKPIs();renderFilters();renderList();}if(p==='clients'){renderClPage();}}
+function showPage(p){document.querySelectorAll('.page').forEach(function(x){x.classList.remove('on');});g('page-'+p).classList.add('on');document.querySelectorAll('.dock-btn').forEach(function(b){b.classList.remove('on');});var nb=g('nb-'+p);if(nb)nb.classList.add('on');SEL_PROSP=[];SEL_CONTENU=[];if(p==='prosp'){renderKPIs();renderFilters();renderList();}if(p==='clients'){renderClPage();}if(p==='lp'){renderLp();}}
 function renderKPIs(){
   function build(all,recu){
     var sg=all.filter(function(p){return p.statut==='signe';});
@@ -1018,6 +1089,73 @@ function exportPDF(){var btn=g('pdf-btn');if(btn){btn.disabled=true;btn.textCont
     var n=doc.getNumberOfPages();for(var i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor.apply(doc,TEAL2);doc.text('Obsidian Capture - Rapport '+pdfTx(moisLbl),M,H-6);doc.text(i+' / '+n,W-M,H-6,{align:'right'});}
     doc.save('Obsidian-Capture-Dashboard-'+thisMonth()+'.pdf');toast('PDF téléchargé ✓');
   }).catch(function(e){console.error(e);toast('Erreur export PDF');}).then(function(){if(btn){btn.disabled=false;btn.textContent='⤓';}});
+}
+
+/* ===== Lemon Planet — salaires (table Supabase salaires_lp) ===== */
+var LP=[],LP_YEAR=String(new Date().getFullYear()),LP_EDIT=null;
+var LP_CT=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Aoû','Sep','Oct','Nov','Déc'];
+var LP_MOIS=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
+function lpEur(n){return (Math.round((n||0)*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+function lpEur0(n){return Math.round(n||0).toLocaleString('fr-FR')+' €';}
+function lpNum(v){return v===''||v==null?null:parseFloat(v);}
+function lpMoisLbl(m){if(!m)return'—';var p=m.split('-');return LP_MOIS[parseInt(p[1],10)-1]+' '+p[0];}
+function lpImp(r){return r.net_imposable!=null?r.net_imposable:(r.net_verse||0)+(r.pas||0);}
+function lpLoad(){return sbFetch('salaires_lp','select=*&order=mois.desc').then(function(d){if(!Array.isArray(d)){toast('Table salaires_lp introuvable dans Supabase');LP=[];return;}LP=d;});}
+function renderLp(){lpLoad().then(lpRender);}
+function lpRender(){
+  var years={};years[String(new Date().getFullYear())]=1;LP.forEach(function(r){years[r.mois.slice(0,4)]=1;});
+  var ys=Object.keys(years).sort().reverse();if(ys.indexOf(LP_YEAR)<0)LP_YEAR=ys[0];
+  g('lp-yr').innerHTML=ys.map(function(y){return'<button class="'+(y===LP_YEAR?'on':'')+'" onclick="LP_YEAR=\''+y+'\';lpRender()">'+y+'</button>';}).join('');
+  var rows=LP.filter(function(r){return r.mois.slice(0,4)===LP_YEAR;}).sort(function(a,b){return a.mois<b.mois?-1:1;});
+  var s=function(k){return rows.reduce(function(t,r){return t+(k==='imp'?lpImp(r):(r[k]||0));},0);};
+  var imp=s('imp'),net=s('net_verse'),brut=s('brut'),pas=s('pas'),h=s('heures');
+  var moy=rows.length?net/rows.length:0;
+  var estim=rows.some(function(r){return r.net_imposable==null;});
+  g('lp-kpis').innerHTML=
+    '<div class="kpic glass hero dark"><div class="klbl">Net imposable '+LP_YEAR+' · à déclarer</div><div class="kval">'+lpEur0(imp)+'</div><div class="ksub">Déclaration '+(parseInt(LP_YEAR,10)+1)+' · case 1AJ (salaires)</div></div>'+
+    '<div class="kpic glass"><div class="klbl">Net versé</div><div class="kval">'+lpEur0(net)+'</div><div class="ksub">reçu sur le compte</div></div>'+
+    '<div class="kpic glass"><div class="klbl">Brut</div><div class="kval">'+lpEur0(brut)+'</div><div class="ksub">cumul annuel</div></div>'+
+    '<div class="kpic glass"><div class="klbl">Impôt prélevé</div><div class="kval">'+lpEur0(pas)+'</div><div class="ksub">déjà payé (source)</div></div>'+
+    '<div class="kpic glass"><div class="klbl">Moyenne / mois</div><div class="kval">'+lpEur0(moy)+'</div><div class="ksub">'+rows.length+' / 12 mois saisis'+(h?' · '+Math.round(h)+' h':'')+'</div></div>';
+  g('lp-tip').textContent=estim?'⚠️ Certains mois n\'ont pas de « net imposable » : estimé avec net versé + impôt prélevé. Remplis-le depuis la fiche de paie pour un chiffre exact.':'Vérifie toujours avec le montant pré-rempli sur impots.gouv (déclaration de mai).';
+  var byM={};rows.forEach(function(r){byM[r.mois.slice(5,7)]=r;});
+  var max=Math.max.apply(null,rows.map(function(r){return r.net_verse||0;}).concat([1]));
+  g('lp-bars').innerHTML=LP_MOIS.map(function(m,i){var k=('0'+(i+1)).slice(-2),r=byM[k],v=r?(r.net_verse||0):0;
+    return'<div class="lp-col"><span class="lp-bv">'+(r?lpEur0(v):'')+'</span><div class="lp-bar'+(r?'':' empty')+'" style="height:'+(r?Math.max(4,Math.round(v/max*120)):4)+'px"></div><span class="lp-bm">'+LP_CT[i]+'</span></div>';}).join('');
+  if(!rows.length){g('lp-list').innerHTML='<div class="lp-empty">Aucun salaire saisi pour '+LP_YEAR+'. Clique sur « + Salaire ».</div>';return;}
+  g('lp-list').innerHTML=rows.slice().reverse().map(function(r){
+    return'<div class="lp-row" onclick="lpOpen(\''+r.id+'\')"><div><div class="lp-m">'+lpMoisLbl(r.mois)+'</div><div class="lp-d">'+(r.date_versement?'versé le '+fmt(r.date_versement):'')+(r.notes?' · '+esc(r.notes):'')+'</div></div>'+
+      '<div class="lp-n lp-hm">'+(r.brut!=null?lpEur(r.brut):'—')+'</div><div class="lp-n">'+(r.net_imposable!=null?lpEur(r.net_imposable):'<span style="opacity:.5">~'+lpEur(lpImp(r))+'</span>')+'</div><div class="lp-n">'+lpEur(r.net_verse)+'</div>'+
+      '<div class="lp-n lp-hm">'+(r.pas!=null?lpEur(r.pas):'—')+'</div><div class="lp-n lp-hm">'+(r.heures!=null?r.heures+' h':'—')+'</div>'+
+      '<button class="lp-del" title="Supprimer" onclick="event.stopPropagation();lpDel(\''+r.id+'\')">✕</button></div>';}).join('')+
+    '<div class="lp-row lp-tot"><div>Total '+LP_YEAR+'</div><div class="lp-n lp-hm">'+lpEur(brut)+'</div><div class="lp-n">'+lpEur(imp)+'</div><div class="lp-n">'+lpEur(net)+'</div><div class="lp-n lp-hm">'+lpEur(pas)+'</div><div class="lp-n lp-hm">'+(h?h+' h':'—')+'</div><div></div></div>';
+}
+function lpOpen(id){
+  var r=id?LP.filter(function(x){return String(x.id)===String(id);})[0]:null;LP_EDIT=r?r.id:null;
+  g('lp-mtl').innerHTML=r?'Modifier <em>'+lpMoisLbl(r.mois)+'</em>':'Nouveau <em>salaire</em>';
+  var last=LP.length?LP.slice().sort(function(a,b){return a.mois<b.mois?1:-1;})[0]:null;
+  var nextM=thisMonth();if(!r&&last){var d=new Date(last.mois+'-01T00:00:00');d.setMonth(d.getMonth()+1);nextM=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
+  g('lp-mois').value=r?r.mois:nextM;g('lp-date').value=r&&r.date_versement||'';
+  g('lp-net').value=r&&r.net_verse!=null?r.net_verse:'';g('lp-imp').value=r&&r.net_imposable!=null?r.net_imposable:'';
+  g('lp-brut').value=r&&r.brut!=null?r.brut:(last&&!r&&last.brut!=null?last.brut:'');
+  g('lp-pas').value=r&&r.pas!=null?r.pas:'';g('lp-h').value=r&&r.heures!=null?r.heures:'';g('lp-note').value=r&&r.notes||'';
+  g('lp-modal').classList.add('open');
+}
+function lpClose(){g('lp-modal').classList.remove('open');LP_EDIT=null;}
+function lpSave(){
+  var d={mois:g('lp-mois').value,date_versement:g('lp-date').value||null,net_verse:lpNum(g('lp-net').value),net_imposable:lpNum(g('lp-imp').value),brut:lpNum(g('lp-brut').value),pas:lpNum(g('lp-pas').value),heures:lpNum(g('lp-h').value),notes:g('lp-note').value.trim()||null};
+  if(!d.mois||d.net_verse==null){toast('Mois et net versé obligatoires');return;}
+  if(!LP_EDIT&&LP.some(function(r){return r.mois===d.mois;})&&!confirm(lpMoisLbl(d.mois)+' existe déjà. Ajouter quand même (ex : prime séparée) ?'))return;
+  var p=LP_EDIT?sbPatch('salaires_lp',LP_EDIT,d):sbPost('salaires_lp',d);
+  p.then(function(){LP_YEAR=d.mois.slice(0,4);lpClose();toast('Salaire enregistré ✓');renderLp();}).catch(function(){toast('Erreur Supabase');});
+}
+function lpDel(id){var r=LP.filter(function(x){return String(x.id)===String(id);})[0];if(!r||!confirm('Supprimer le salaire de '+lpMoisLbl(r.mois)+' ?'))return;sbDel('salaires_lp',id).then(function(){toast('Supprimé ✓');renderLp();});}
+function lpExport(){
+  var rows=LP.filter(function(r){return r.mois.slice(0,4)===LP_YEAR;}).sort(function(a,b){return a.mois<b.mois?-1:1;});
+  if(!rows.length){toast('Rien à exporter');return;}
+  var n=function(v){return v==null?'':String(v).replace('.',',');};
+  var csv='Mois;Date versement;Brut;Net imposable;Net versé;Impôt prélevé;Heures;Note\n'+rows.map(function(r){return[lpMoisLbl(r.mois),r.date_versement||'',n(r.brut),n(r.net_imposable),n(r.net_verse),n(r.pas),n(r.heures),'"'+String(r.notes||'').replace(/"/g,'""')+'"'].join(';');}).join('\n');
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,﻿'+encodeURIComponent(csv);a.download='Salaires-Lemon-Planet-'+LP_YEAR+'.csv';a.click();toast('CSV téléchargé ✓');
 }
 
 showPage('clients');
