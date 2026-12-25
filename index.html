@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Obsidian Dashboard</title>
 <script>(function(){try{var t=localStorage.getItem('obd_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add('px-tr');setTimeout(function(){if(!document.querySelector('#stone.ready')){if(window.pxReveal)pxReveal();else document.documentElement.classList.remove('px-tr');}},2200);}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -602,6 +603,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 :root:not([data-theme="dark"]) .g-srch,:root:not([data-theme="dark"]) .g-btn:not(.dark){background:rgba(var(--tint),.86);}
 /* fiche client en sombre : blocs codés en dur */
 [data-theme="dark"] .pb [style*="background:rgba(255,255,255,.18)"],[data-theme="dark"] .pb [style*="background: rgba(255, 255, 255, 0.18)"],[data-theme="dark"] .pb [style*="background:rgba(255,255,255,.2)"],[data-theme="dark"] .pb [style*="background: rgba(255, 255, 255, 0.2)"],[data-theme="dark"] .pb [style*="background:rgba(255,255,255,.25)"],[data-theme="dark"] .pb [style*="background: rgba(255, 255, 255, 0.25)"],[data-theme="dark"] .pb [style*="background:rgba(255,255,255,.3)"],[data-theme="dark"] .pb [style*="background: rgba(255, 255, 255, 0.3)"],[data-theme="dark"] .pb [style*="background:rgba(255,255,255,.4)"],[data-theme="dark"] .pb [style*="background: rgba(255, 255, 255, 0.4)"],[data-theme="dark"] .pb [style*="background:rgba(255,255,255,.5)"],[data-theme="dark"] .pb [style*="background: rgba(255, 255, 255, 0.5)"]{background:rgba(255,255,255,.07) !important;border-color:rgba(255,255,255,.16) !important;box-shadow:none !important;color:var(--tx) !important;}
+
+/* ══ V232 — transition ══ */
+#stone{transition:opacity .25s;}
+html.px-tr .shell{visibility:hidden;}
+html.px-tr .shell *{animation:none !important;}
+html.px-tr .privacy-btn,html.px-tr .theme-btn,html.px-tr .pdf-btn{pointer-events:none;}
+html.px-rev .page.on :is(.app-head-left>*,.app-head-right>*,#cl-ca-hero,#cl-liv-hero,#cl-liv-proj,.bento>*,.fbar,.list-wrap,.lp-chart,.lp-yr,.lp-tip){animation:pxReveal .6s cubic-bezier(.2,.8,.2,1) backwards;}
+html.px-rev .page.on :is(.bento>*){animation-delay:calc(.12s + var(--i,0)*35ms);}
+html.px-rev .page.on :is(#cl-ca-hero,.fbar,.lp-yr){animation-delay:.06s;}
+html.px-rev .page.on :is(#cl-liv-hero,#cl-liv-proj){animation-delay:.1s;}
+html.px-rev .page.on :is(.list-wrap,.lp-chart){animation-delay:.26s;}
+@keyframes pxReveal{from{opacity:0;transform:translateY(26px);}}
 </style>
 </head>
 <body>
@@ -1384,6 +1397,16 @@ showPage('clients');
     }).observe(el,{attributes:true,attributeFilter:['style']});
   });
 
+  window.pxReplay=function(){
+    if(calm)return;
+    document.querySelectorAll('.page.on .bento').forEach(function(b){b.querySelectorAll('.kval').forEach(function(v,i){roll(v,b.id+i,true);});});
+    if(current==='clients'){
+      ROLL.forEach(function(id){var e=g(id);if(e&&!fresh[id])roll(e,id,true);});
+      BARS.forEach(function(id){var e=g(id);if(e&&!fresh[id])e.animate([{width:'0%'},{width:e.style.width}],{duration:1100,easing:'cubic-bezier(.2,.8,.2,1)'});});
+    }
+    var l=g('lp-bars');if(current==='lp'&&l&&l.children.length){l.classList.add('px-in');clearTimeout(l._pxT);l._pxT=setTimeout(function(){l.classList.remove('px-in');},1600);}
+  };
+
   var dock=document.querySelector('.dock-wrap'),pill=document.createElement('div');
   pill.className='dock-pill';dock.insertBefore(pill,dock.firstChild);dock.classList.add('px-dock');
   function movePill(){
@@ -1409,6 +1432,14 @@ showPage('clients');
   },{passive:true});
 })();
 </script>
+<script>
+/* V232 — affichage du contenu après la transition. Indépendant de la 3D : un délai de secours l'affiche toujours. */
+window.pxReveal=function(){
+  var h=document.documentElement;if(!h.classList.contains('px-tr'))return;
+  h.classList.remove('px-tr');h.classList.add('px-rev');if(window.pxReplay)window.pxReplay();
+  clearTimeout(window._pxRev);window._pxRev=setTimeout(function(){h.classList.remove('px-rev');},1100);
+};
+</script>
 <script type="module">
 /* V231 — logo Obsidian Capture en obsidienne 3D. Si Three.js ou WebGL manque, le fond coloré reste seul et le dashboard fonctionne. */
 (async function(){
@@ -1418,7 +1449,7 @@ showPage('clients');
   try{
     T=await import('https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js');
     renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
-  }catch(e){canvas.remove();return;}
+  }catch(e){canvas.remove();window.pxReveal();return;}
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   renderer.toneMapping=T.ACESFilmicToneMapping;
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,50);cam.position.z=9;
@@ -1447,7 +1478,7 @@ showPage('clients');
   });
 
   const LOOK={prosp:[0x1f6f78,1],clients:[0x4a3690,1],lp:[0xffc400,0]};
-  const goal={c:new T.Color(LOOK.clients[0]),th:1,spin:0,mx:0,my:0};let spin=0,mx=0,my=0,base={x:0,y:0,s:1};
+  const goal={c:new T.Color(LOOK.clients[0]),th:1,spin:0,mx:0,my:0};let tl=null,c=0,grow=1,apart=0,timer=0,spin=0,mx=0,my=0,base={x:0,y:0,s:1};
   function size(){
     const w=innerWidth,h=innerHeight,small=w<769;
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.5:1.6));renderer.setSize(w,h,false);
@@ -1459,31 +1490,53 @@ showPage('clients');
   function draw(){
     const nuit=document.documentElement.getAttribute('data-theme')==='dark';
     mat.emissive.copy(mat.color).multiplyScalar(nuit?.34:.05);mat.envMapIntensity=nuit?1.9:1.25;
-    stone.scale.setScalar(base.s);
-    stone.position.set(base.x+mx*.10,base.y+my*.08+Math.min(scrollY,innerHeight)*.35*base.px,0);
+    const big=Math.min(innerHeight*.2,innerWidth*.26)*base.px;
+    stone.scale.setScalar(Math.max(.001,(base.s+(big-base.s)*c)*grow));
+    stone.position.set((base.x+mx*.10)*(1-c),(base.y+my*.08+Math.min(scrollY,innerHeight)*.35*base.px)*(1-c),0);
     renderer.render(scene,cam);
   }
   function look(page){const l=LOOK[page];if(!l)return;goal.c.set(l[0]);goal.th=l[1];}
+  /* transition : le logo vient au centre, tourne, puis repart à sa place pendant que le contenu apparaît */
+  const ease=x=>{x=Math.min(1,Math.max(0,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+  function play(first){
+    tl=first?{first,in:0,hold:1150,out:850}:{first,in:420,hold:760,out:700};
+    tl.t0=performance.now();tl.c0=c;tl.s0=spin;
+    document.documentElement.classList.remove('px-rev');document.documentElement.classList.add('px-tr');
+    clearTimeout(timer);timer=setTimeout(window.pxReveal,tl.hold+(first?330:220));
+  }
+  function skip(){
+    if(!tl||!document.documentElement.classList.contains('px-tr'))return;
+    const e=performance.now()-tl.t0;if(e<150)return;
+    clearTimeout(timer);window.pxReveal();if(e<tl.hold)tl.t0-=tl.hold-e;
+  }
+  addEventListener('pointerdown',e=>{if(!e.target.closest('.dock-wrap'))skip();});addEventListener('keydown',skip);
   const prev=window.showPage;let cur='clients';
   window.showPage=function(page){
-    if(page!==cur){const o=['prosp','clients','lp'];goal.spin+=(o.indexOf(page)>o.indexOf(cur)?1:-1)*Math.PI*2;cur=page;look(page);
+    if(page!==cur){const o=['prosp','clients','lp'];const dir=(o.indexOf(page)>o.indexOf(cur)?1:-1)*Math.PI*2;goal.spin=Math.round(spin/(Math.PI*2))*Math.PI*2+dir;cur=page;if(!calm){scrollTo(0,0);play(false);}look(page);
       if(calm){mat.color.copy(goal.c);mat.iridescence=goal.th;spin=goal.spin;stone.rotation.y=-.35;requestAnimationFrame(draw);}}
     prev(page);
   };
   addEventListener('resize',size);
   addEventListener('pointermove',e=>{goal.mx=e.clientX/innerWidth*2-1;goal.my=-(e.clientY/innerHeight*2-1);},{passive:true});
-  stone.rotation.set(.08,-.35,0);size();canvas.classList.add('ready');
+  stone.rotation.set(.08,-.35,0);size();if(calm)window.pxReveal();else{renderer.compile(scene,cam);renderer.render(scene,cam);if(document.documentElement.classList.contains('px-tr')){goal.spin=Math.PI*2;grow=0;play(true);}}canvas.classList.add('ready');
   if(calm){addEventListener('scroll',draw,{passive:true});return;}
   let last=performance.now(),turn=0;
   renderer.setAnimationLoop(function(now){
     const dt=Math.min(.05,(now-last)/1000);last=now;
     if(document.hidden||document.querySelector('.mbg.open'))return;
     const k=1-Math.exp(-dt*3.2);
-    spin+=(goal.spin-spin)*k;mx+=(goal.mx-mx)*k;my+=(goal.my-my)*k;turn+=dt*.16;
+    if(tl){
+      const e=Math.max(0,now-tl.t0),q=ease(e/(tl.hold+tl.out*.8));
+      c=e<tl.hold?(tl.in?tl.c0+(1-tl.c0)*ease(e/tl.in):1):1-ease((e-tl.hold)/tl.out);
+      grow=tl.first?1-Math.pow(1-Math.min(1,e/550),3):1;
+      spin=tl.s0+(goal.spin-tl.s0)*q;apart=tl.first?1-ease(e/950):Math.sin(Math.PI*q)*.8;
+      if(e>tl.hold+tl.out){tl=null;c=0;grow=1;apart=0;spin=goal.spin;}
+    }
+    mx+=(goal.mx-mx)*k;my+=(goal.my-my)*k;turn+=dt*.16;
     mat.color.lerp(goal.c,k);mat.iridescence+=(goal.th-mat.iridescence)*k;
     /* le logo oscille face à l'écran pour rester lisible ; au changement de page il tourne et ses éclats s'écartent */
     stone.rotation.set(.06-my*.25,Math.sin(turn*3.2)*.3+spin+mx*.3,Math.sin(now/4200)*.03);
-    const open=Math.min(1,Math.abs(goal.spin-spin)/3);
+    const open=apart;
     shards.forEach(function(m,i){const q=m.userData.c;m.position.set(q.x*.45*open,q.y*.45*open,(i%2?.5:-.5)*open);m.rotation.set([.05,-.07,.06,-.04][i],[-.09,.07,-.05,.11][i]+(i%2?1:-1)*.5*open,0);});
     draw();
   });
