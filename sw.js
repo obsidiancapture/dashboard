@@ -1,7 +1,7 @@
 /* Garde l'interface du dashboard en cache pour un démarrage rapide.
    Les données Supabase ne passent jamais par ce cache. */
-const CACHE = 'obsidian-v2';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-180.png', '/icons/icon-192.png', '/vendor/supabase-2.121.0.js'];
+const CACHE = 'obsidian-v3';
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-180-v2.png', '/icons/icon-192-v2.png', '/vendor/supabase-2.121.0.js'];
 const STATIC_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
