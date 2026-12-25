@@ -1,6 +1,6 @@
 /* Garde l'interface du dashboard en cache pour un démarrage rapide.
    Les données Supabase ne passent jamais par ce cache. */
-const CACHE = 'obsidian-v3';
+const CACHE = 'obsidian-v4';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-180-v2.png', '/icons/icon-192-v2.png', '/vendor/supabase-2.121.0.js'];
 const STATIC_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -49,4 +49,25 @@ self.addEventListener('fetch', (event) => {
       }))
     );
   }
+});
+
+// Notifications : une alerte est toujours affichée, l'iPhone l'exige.
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data.json(); } catch (e) { /* contenu illisible : texte par défaut */ }
+  event.waitUntil(self.registration.showNotification(d.titre || 'Obsidian Capture', {
+    body: d.corps || 'Du nouveau dans ton dashboard.',
+    tag: d.tag,
+    icon: '/icons/icon-192-v2.png'
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const app = list.find((c) => { const p = new URL(c.url).pathname; return p === '/' || p === '/index.html'; });
+      return app ? app.focus() : self.clients.openWindow('/');
+    })
+  );
 });

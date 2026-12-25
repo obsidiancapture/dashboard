@@ -876,11 +876,43 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 [data-theme="dark"] .privacy-btn,[data-theme="dark"] .theme-btn,[data-theme="dark"] .pdf-btn{background:#1b1a19;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px rgba(236,228,216,.24);}
 @media(min-width:769px){.shell,.shell[class]{padding-bottom:150px;}}
 @media print{.shell::after{display:none;}}
+
+/* v239 : notifications */
+.notif-btn{right:162px;}
+.notif-btn i{display:none;position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#ff4316;}
+.notif-btn.on i{display:block;}
+.nt{margin:auto;width:min(390px,calc(100vw - 32px));border:0;border-radius:26px;padding:26px 24px 16px;background:#fffaf2;color:#120e0c;box-shadow:0 0 0 1px rgba(18,14,12,.14),0 30px 80px rgba(0,0,0,.35);font-size:15px;line-height:1.45;}
+[data-theme="dark"] .nt{background:#161413;color:#ece4d8;box-shadow:0 0 0 1px rgba(236,228,216,.2),0 30px 80px rgba(0,0,0,.7);}
+.nt::backdrop{background:rgba(8,6,7,.6);}
+.nt h2{font-size:25px;line-height:1.1;letter-spacing:-.04em;margin:0 0 8px;}
+.nt p{margin:0;opacity:.8;}
+.nt ul{list-style:none;margin:16px 0;padding:0;}
+.nt li{padding:10px 0;border-top:1px solid rgba(128,110,100,.28);}
+.nt .nt-msg{opacity:1;font-weight:600;margin-bottom:14px;}
+.nt .nt-msg:empty{display:none;}
+.nt button{display:block;width:100%;min-height:48px;border:0;border-radius:24px;font:inherit;font-weight:700;cursor:pointer;}
+.nt button[hidden]{display:none;}
+.nt button:disabled{opacity:.5;}
+.nt button:focus-visible{outline:2px solid #ff4316;outline-offset:2px;}
+.nt-main{background:#ff4316;color:#120704;}
+.nt-sec{background:none;color:inherit;opacity:.8;}
+@media(max-width:760px){.notif-btn{right:158px;}}
 </style>
 </head>
 <body>
 
 <button class="privacy-btn" id="privacy-btn" onclick="togglePrivacy()" title="Masquer les chiffres">👁</button>
+<button class="pdf-btn notif-btn" id="notif-btn" onclick="ntOpen()" title="Notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><i></i></button>
+<dialog class="nt" id="nt" aria-labelledby="nt-t">
+  <h2 id="nt-t">Notifications</h2>
+  <p id="nt-etat"></p>
+  <ul><li>Tous les 10 jours, à 8 h 30, s’il te reste des paiements à recevoir</li><li>Avec le total et le nom des clients à relancer</li></ul>
+  <p class="nt-msg" id="nt-msg" role="status"></p>
+  <button class="nt-main" id="nt-on">Activer sur cet appareil</button>
+  <button class="nt-main" id="nt-test">Envoyer un test</button>
+  <button class="nt-sec" id="nt-off">Désactiver sur cet appareil</button>
+  <button class="nt-sec" id="nt-x">Fermer</button>
+</dialog>
 <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Mode sombre / clair">🌙</button>
 <button class="pdf-btn" id="pdf-btn" onclick="exportPDF()" title="Exporter tout le dashboard en PDF">⤓</button>
 
@@ -1378,7 +1410,7 @@ var pxToken=(function(){
   function busy(b){document.querySelectorAll('.gate-in button').forEach(function(e){e.disabled=b;});}
   function enter(){open=true;el('gate-pass').value='';waiting.splice(0).forEach(function(f){f();});if(window.pxUnlock)window.pxUnlock();else{h.classList.remove('px-lock');if(window.pxReveal)window.pxReveal();}}
   function lock(){
-    open=false;store.removeItem(KEY);h.classList.add('px-lock');view('bio');
+    open=false;store.removeItem(KEY);h.classList.add('px-lock');if(el('nt').open)el('nt').close();view('bio');
     if(document.activeElement)document.activeElement.blur();
     if(sb)sb.auth.signOut({scope:'local'}).catch(function(){});
     if(window.pxRelock)window.pxRelock();
@@ -1986,6 +2018,40 @@ window.pxReveal=function(){
   var ro=new ResizeObserver(function(es){es.forEach(function(e){lens(e.target);});});
   ['cl-ca-hero','cl-liv-hero'].forEach(function(i){var n=g(i);if(n)ro.observe(n);});ro.observe(document.querySelector('.dock-wrap'));
   ['kpis','cl-kpis','lp-kpis'].forEach(function(i){var b=g(i);if(!b)return;var go=function(){[].forEach.call(b.children,function(c){ro.observe(c);});};new MutationObserver(go).observe(b,{childList:true});go();});
+})();
+</script>
+<script>
+/* Notifications : abonne cet appareil, le serveur s'occupe des envois. */
+(function(){
+  var FN=SB_URL+'/functions/v1/notifier',dlg=g('nt'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var can='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  function say(t){g('nt-msg').textContent=t||'';}
+  function busy(b){dlg.querySelectorAll('.nt-main,#nt-off').forEach(function(e){e.disabled=b;});}
+  function current(){return can?navigator.serviceWorker.getRegistration().then(function(r){return r?r.pushManager.getSubscription():null;}):Promise.resolve(null);}
+  function call(path,method,body,prefer){return pxToken().then(function(K){var h={'apikey':SB_KEY,'Authorization':'Bearer '+K,'Content-Type':'application/json'};if(prefer)h.Prefer=prefer;return fetch(SB_URL+'/rest/v1/'+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined});}).then(function(r){if(!r.ok)throw new Error('serveur '+r.status);});}
+  function save(s){var j=s.toJSON();return call('push_abonnements?on_conflict=endpoint','POST',{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},'resolution=merge-duplicates');}
+  function paint(){return current().catch(function(){return null;}).then(function(s){
+    var on=!!s&&Notification.permission==='granted',no=can&&Notification.permission==='denied';
+    g('notif-btn').classList.toggle('on',on);g('nt-on').hidden=on||!can||no;g('nt-test').hidden=!on;g('nt-off').hidden=!on;
+    g('nt-etat').textContent=on?'Actives sur cet appareil.':no?'Bloquées. Autorise-les dans Réglages, Notifications, Obsidian, puis reviens ici.':can?'Un rappel pour ne plus oublier un paiement.':ios?'Ouvre l’app depuis l’icône de ton écran d’accueil pour les activer.':'Ce navigateur ne gère pas les notifications.';
+    return on;});}
+  function job(f,ko){say('');busy(true);f().catch(function(e){console.warn(e);say(navigator.onLine?ko:'Pas de connexion internet. Réessaie dans un instant.');}).then(function(){busy(false);paint();});}
+  function key(s){s=s.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
+  function test(){return call('rpc/push_test','POST',{});}
+  window.ntOpen=function(){say('');paint();dlg.showModal();};
+  g('nt-x').onclick=function(){dlg.close();};
+  dlg.onclick=function(e){if(e.target===dlg)dlg.close();};
+  g('nt-on').onclick=function(){job(function(){
+    return Promise.resolve(Notification.requestPermission()).then(function(p){
+      if(p!=='granted')return;
+      return fetch(FN,{headers:{'apikey':SB_KEY}}).then(function(r){if(!r.ok)throw new Error('cle '+r.status);return r.json();}).then(function(d){
+        return navigator.serviceWorker.ready.then(function(r){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(d.cle)});});
+      }).then(function(s){return save(s).catch(function(e){return s.unsubscribe().then(function(){throw e;});});}).then(test).then(function(){say('C’est activé. Un test arrive dans quelques secondes.');});
+    });
+  },'L’activation n’a pas abouti. Réessaie.');};
+  g('nt-test').onclick=function(){job(function(){return test().then(function(){say('Test envoyé. Il arrive dans quelques secondes.');});},'Le test n’est pas parti. Réessaie.');};
+  g('nt-off').onclick=function(){job(function(){return current().then(function(s){if(!s)return;return call('push_abonnements?endpoint=eq.'+encodeURIComponent(s.endpoint),'DELETE').then(function(){return s.unsubscribe();}).then(function(){say('Notifications désactivées sur cet appareil.');});});},'La désactivation n’a pas abouti. Réessaie.');};
+  paint().then(function(on){if(on)current().then(function(s){if(s)return save(s);}).catch(function(){});});
 })();
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('/sw.js').catch(function(){});</script>
