@@ -1356,7 +1356,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <h1>Activer <span class="gate-id"></span></h1>
       <p>Tu ouvriras le dashboard sans taper ton mot de passe.</p>
       <button type="button" class="gate-main" id="gate-add-go">Activer <span class="gate-id"></span></button>
-      <button type="button" class="gate-alt" id="gate-add-no">Plus tard</button>
+      <button type="button" class="gate-alt" id="gate-add-no">Continuer sans l'activer</button>
     </section>
     <p id="gate-msg" role="alert"></p>
   </div>
@@ -1378,7 +1378,7 @@ var pxToken=(function(){
   function busy(b){document.querySelectorAll('.gate-in button').forEach(function(e){e.disabled=b;});}
   function enter(){open=true;el('gate-pass').value='';waiting.splice(0).forEach(function(f){f();});if(window.pxUnlock)window.pxUnlock();else{h.classList.remove('px-lock');if(window.pxReveal)window.pxReveal();}}
   function lock(){
-    open=false;store.removeItem(KEY);h.classList.add('px-lock');view(flag()?'bio':'pw');
+    open=false;store.removeItem(KEY);h.classList.add('px-lock');view('bio');
     if(document.activeElement)document.activeElement.blur();
     if(sb)sb.auth.signOut({scope:'local'}).catch(function(){});
     if(window.pxRelock)window.pxRelock();
@@ -1389,9 +1389,11 @@ var pxToken=(function(){
     if(e&&e.status===429)return 'Trop d’essais. Attends quelques minutes puis réessaie.';
     if(!navigator.onLine||/fetch|network/i.test(t))return 'Pas de connexion internet. Réessaie dans un instant.';
     if(c==='webauthn_credential_not_found')return id+' n’est pas encore activé ici. Utilise ton mot de passe.';
+    if(bio&&!el('gate-add').hidden)return id+' est peut-être déjà activé sur cet appareil. Continue, puis utilise '+id+' à la prochaine ouverture.';
     if(bio)return id+' n’a pas abouti. Réessaie ou utilise ton mot de passe.';
     return 'La connexion a échoué. Réessaie.';
   }
+  function known(e){return e.code==='webauthn_credential_exists'||e.code==='ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED'||e.name==='InvalidStateError'||!!(e.cause&&e.cause.name==='InvalidStateError');}
   function run(job,bio){
     if(!sb){msg('La connexion n’a pas pu se charger. Vérifie internet puis recharge la page.');return;}
     msg('');busy(true);
@@ -1402,7 +1404,7 @@ var pxToken=(function(){
   el('gate-to-pw').onclick=function(){view('pw');el('gate-email').focus();};
   el('gate-to-bio').onclick=function(){view('bio');};
   el('gate-pw').onsubmit=function(ev){ev.preventDefault();run(function(){return sb.auth.signInWithPassword({email:el('gate-email').value.trim(),password:el('gate-pass').value}).then(function(r){if(!r.error){el('gate-pass').value='';if(flag()||!window.PublicKeyCredential)enter();else view('add');}return r;});});};
-  el('gate-add-go').onclick=function(){run(function(){return sb.auth.registerPasskey().then(function(r){if(!r.error||r.error.code==='webauthn_credential_exists'){flag(true);enter();return null;}return r;});},true);};
+  el('gate-add-go').onclick=function(){run(function(){return sb.auth.registerPasskey().then(function(r){if(!r.error||known(r.error)){flag(true);enter();return null;}return r;});},true);};
   el('gate-add-no').onclick=enter;
 
   document.addEventListener('visibilitychange',function(){
@@ -1410,7 +1412,7 @@ var pxToken=(function(){
     var a=+store.getItem(AWAY);store.removeItem(AWAY);if(open&&a&&Date.now()-a>MAX)lock();
   });
   var a=+store.getItem(AWAY);store.removeItem(AWAY);if(a&&Date.now()-a>MAX)store.removeItem(KEY);
-  view(flag()?'bio':'pw');
+  view('bio');
   if(window.supabase){
     sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storage:store,storageKey:KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,experimental:{passkey:true}}});
     sb.auth.getSession().then(function(r){if(r.data&&r.data.session)enter();});
