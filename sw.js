@@ -1,7 +1,7 @@
 /* Garde l'interface du dashboard en cache pour un démarrage rapide.
    Les données Supabase ne passent jamais par ce cache. */
-const CACHE = 'obsidian-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-180.png', '/icons/icon-192.png'];
+const CACHE = 'obsidian-v2';
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-180.png', '/icons/icon-192.png', '/vendor/supabase-2.121.0.js'];
 const STATIC_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
@@ -37,8 +37,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Three.js et polices : versions fixes, cache d'abord.
-  if (STATIC_HOSTS.includes(url.hostname)) {
+  // Three.js, polices et bibliothèque Supabase : versions fixes, cache d'abord.
+  if (STATIC_HOSTS.includes(url.hostname) || (url.origin === location.origin && url.pathname.startsWith('/vendor/'))) {
     event.respondWith(
       caches.match(request).then((hit) => hit || fetch(request).then((response) => {
         if (response.ok || response.type === 'opaque') {
