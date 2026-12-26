@@ -1,7 +1,7 @@
 /* Garde l'interface du dashboard en cache pour un démarrage rapide.
    Les données Supabase ne passent jamais par ce cache. */
-const CACHE = 'obsidian-v4';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-180-v2.png', '/icons/icon-192-v2.png', '/vendor/supabase-2.121.0.js'];
+const CACHE = 'obsidian-v5';
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-180-v3.png', '/icons/icon-192-v3.png', '/vendor/supabase-2.121.0.js'];
 const STATIC_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
@@ -58,7 +58,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(d.titre || 'Obsidian Capture', {
     body: d.corps || 'Du nouveau dans ton dashboard.',
     tag: d.tag,
-    icon: '/icons/icon-192-v2.png'
+    icon: '/icons/icon-192-v3.png'
   }));
 });
 
